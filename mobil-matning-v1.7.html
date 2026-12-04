@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Mobil mätning v1.6 – karta över Uppvidinge kommun</title>
+<title>Mobil mätning v1.7 – karta över Uppvidinge kommun</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; background: #000; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
@@ -59,15 +59,16 @@
     </span>
   </div>
   <div id="list"></div>
-  <div style="text-align:center;font-size:2.6vmin;color:#999;">v1.6 – Uppvidinge kommun</div>
+  <div style="text-align:center;font-size:2.6vmin;color:#999;">v1.7 – Uppvidinge kommun</div>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
   const KOMMUN_CENTER = { lat: 57.15, lng: 15.40 };
-  const map = L.map('map').setView([KOMMUN_CENTER.lat, KOMMUN_CENTER.lng], 9);
+  const map = L.map('map', { zoomControl: false }).setView([KOMMUN_CENTER.lat, KOMMUN_CENTER.lng], 9);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
+    detectRetina: true,
     attribution: '&copy; OpenStreetMap-bidragsgivare'
   }).addTo(map);
   const markerLayer = L.layerGroup().addTo(map);
