@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Mobil mätning v1.4 – karta över Upplands-Vidinge</title>
+<title>Mobil mätning v1.5 – karta över Uppvidinge kommun</title>
 <style>
   html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; background: #fff; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   #map { position: fixed; top: 0; left: 0; right: 0; height: 70%; width: 100%; border: 0; background: #e5e3df; }
@@ -15,7 +15,7 @@
   #controls { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; }
   #controls button { flex: 0 0 auto; }
   #measureBtn {
-    font-size: 3.4vmin; font-weight: 600; padding: 1.2vmin 2.4vmin; border: none; border-radius: 2vmin; line-height: 1.2;
+    font-size: 3vmin; font-weight: 600; padding: 1vmin 2vmin; border: none; border-radius: 2vmin; line-height: 1.2;
     background: #1a73e8; color: #fff; touch-action: manipulation; max-width: 60vw;
   }
   #measureBtn:disabled { background: #9e9e9e; }
@@ -27,7 +27,7 @@
 </style>
 </head>
 <body>
-<iframe id="map" title="Google Maps över Upplands-Vidinge kommun" loading="lazy"></iframe>
+<iframe id="map" title="Google Maps över Uppvidinge kommun" loading="lazy"></iframe>
 <div id="panel">
   <div id="controls">
     <button id="measureBtn">📍 Mät punkt</button>
@@ -39,13 +39,13 @@
   </div>
   <div id="status">Tryck på "Mät punkt" för att registrera X/Y/Z.</div>
   <div style="text-align:center;"><a id="openMaps" href="#" target="_blank" rel="noopener" style="font-size:12px;">Öppna kartan i Google Maps-appen</a></div>
-  <div style="text-align:center;font-size:2.8vmin;color:#999;">v1.4</div>
+  <div style="text-align:center;font-size:2.8vmin;color:#999;">v1.5</div>
   <div id="list"></div>
 </div>
 
 <script>
   const mapEl = document.getElementById('map');
-  const KOMMUN_CENTER = { lat: 59.88, lng: 17.60 };
+  const KOMMUN_CENTER = { lat: 57.15, lng: 15.40 };
 
   function renderMap(lat, lng, z) {
     let src;
@@ -55,13 +55,13 @@
     } else if (lat !== undefined) {
       src = 'https://www.google.com/maps?ll=' + lat + ',' + lng + '&z=' + (z || 14) + '&output=embed';
     } else {
-      src = 'https://www.google.com/maps?q=Upplands-Vidinge+kommun&z=10&ll=' +
-            KOMMUN_CENTER.lat + ',' + KOMMUN_CENTER.lng + '&output=embed';
+      src = 'https://www.google.com/maps?ll=' + KOMMUN_CENTER.lat + ',' + KOMMUN_CENTER.lng +
+            '&z=9&output=embed';
     }
     mapEl.src = src;
     const last = points[points.length - 1];
     document.getElementById('openMaps').href = 'https://www.google.com/maps/search/?api=1&query=' +
-      (last ? last.y + ',' + last.x : KOMMUN_CENTER.lat + ',' + KOMMUN_CENTER.lng);
+      (last ? last.y + ',' + last.x : 'Uppvidinge+kommun');
   }
 
   const listEl = document.getElementById('list');
