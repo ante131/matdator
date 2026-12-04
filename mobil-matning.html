@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Mobil mätning – X/Y/Z på karta</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Mobil mätning – karta över Upplands-Vidinge</title>
 <style>
   html, body { margin: 0; height: 100%; font-family: system-ui, -apple-system, sans-serif; background: #fff; }
-  #map { position: fixed; top: 0; left: 0; right: 0; height: 55%; }
+  #map { position: fixed; top: 0; left: 0; right: 0; height: 55%; width: 100%; border: 0; }
   #panel {
     position: fixed; left: 0; right: 0; bottom: 0; height: 45%;
     display: flex; flex-direction: column; padding: 10px; box-sizing: border-box; gap: 8px;
@@ -27,7 +26,7 @@
 </style>
 </head>
 <body>
-<div id="map"></div>
+<iframe id="map" title="Google Maps över Upplands-Vidinge kommun" loading="lazy"></iframe>
 <div id="panel">
   <div id="controls">
     <button id="measureBtn">📍 Mät punkt</button>
@@ -38,13 +37,23 @@
   <div id="list"></div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-  const map = L.map('map').setView([59.3293, 18.0686], 13);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; OpenStreetMap-bidragsgivare'
-  }).addTo(map);
+  const mapEl = document.getElementById('map');
+  const KOMMUN_CENTER = { lat: 59.88, lng: 17.60 };
+
+  function renderMap(lat, lng, z) {
+    let src;
+    if (points.length > 0) {
+      const q = points.map(p => p.y.toFixed(6) + ',' + p.x.toFixed(6)).join('|');
+      src = 'https://www.google.com/maps?q=' + q + '&z=14&output=embed';
+    } else if (lat !== undefined) {
+      src = 'https://www.google.com/maps?ll=' + lat + ',' + lng + '&z=' + (z || 14) + '&output=embed';
+    } else {
+      src = 'https://www.google.com/maps?q=Upplands-Vidinge+kommun&z=10&ll=' +
+            KOMMUN_CENTER.lat + ',' + KOMMUN_CENTER.lng + '&output=embed';
+    }
+    mapEl.src = src;
+  }
 
   const listEl = document.getElementById('list');
   const statusEl = document.getElementById('status');
@@ -84,16 +93,7 @@
     };
     points.push(p);
 
-    const marker = L.marker([c.latitude, c.longitude]).addTo(map);
-    marker.bindPopup(
-      '<b>Punkt ' + p.nr + '</b><br>' +
-      'X (longitud): ' + c.longitude.toFixed(6) + '<br>' +
-      'Y (latitud): ' + c.latitude.toFixed(6) + '<br>' +
-      'Z (höjd): ' + (c.altitude !== null ? c.altitude.toFixed(1) + ' m' : 'ej tillgänglig') + '<br>' +
-      'Noggrannhet: ±' + c.accuracy.toFixed(1) + ' m' +
-      (c.altitude !== null && c.altitudeAccuracy !== null ? '<br>Höjdnoggrannhet: ±' + c.altitudeAccuracy.toFixed(1) + ' m' : '')
-    );
-    map.setView([c.latitude, c.longitude], Math.max(map.getZoom(), 16));
+    renderMap();
 
     save();
     renderList();
@@ -129,17 +129,18 @@
     points = [];
     save();
     renderList();
-    map.eachLayer(l => { if (l instanceof L.Marker) map.removeLayer(l); });
+    renderMap();
     statusEl.textContent = 'Alla punkter rensade.';
   });
 
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(pos => {
-      map.setView([pos.coords.latitude, pos.coords.longitude], 15);
+      if (points.length === 0) renderMap(pos.coords.latitude, pos.coords.longitude, 14);
     }, () => {}, { enableHighAccuracy: true, timeout: 10000 });
   }
 
   renderList();
+  renderMap();
 </script>
 </body>
 </html>
